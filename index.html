@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antony & Cleopatra: The Ancient Chronicle</title>
+    <link rel="preload" as="image" href="images/optimized/main_menu.webp" type="image/webp">
+    <link rel="preload" as="image" href="images/optimized/egypt_palace.webp" type="image/webp">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="game-container">
+        <!-- Visual Base -->
+        <div id="background"></div>
+        <div id="vignette"></div>
+        
+        <!-- START SCREEN -->
+        <div id="start-screen" class="screen">
+            <div class="menu-panel">
+                <h1 class="title-large">ANTONY & CLEOPATRA</h1>
+                <div class="menu-stack">
+                    <button id="continue-game-btn" class="btn-primary hidden">CONTINUE JOURNEY</button>
+                    <button id="start-game-btn" class="btn-primary">BEGIN NEW CHRONICLE</button>
+                    
+                    <div id="chapter-nav-container" class="chapter-nav hidden" style="margin-top: 40px;">
+                        <p style="font-family: var(--font-header); font-size: 0.7rem; color: var(--gold); letter-spacing: 2px;">[DEV MODE] JUMP TO CHAPTER</p>
+                        <div class="chapter-grid" style="display: flex; gap: 8px; justify-content: center; margin-top: 15px;">
+                            <button onclick="gameEngine.jumpToChapter('start')" class="choice-btn" style="padding: 10px 15px;">I</button>
+                            <button onclick="gameEngine.jumpToChapter('scene2_warning')" class="choice-btn" style="padding: 10px 15px;">II</button>
+                            <button onclick="gameEngine.jumpToChapter('scene4_warning')" class="choice-btn" style="padding: 10px 15px;">III</button>
+                            <button onclick="gameEngine.jumpToChapter('scene5_warning')" class="choice-btn" style="padding: 10px 15px;">IV</button>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 30px;">
+                        <button id="dev-toggle" onclick="gameEngine.toggleDevMode()" style="background: transparent; border: 1px solid rgba(157,124,74,0.1); color: rgba(157,124,74,0.3); font-family: var(--font-header); font-size: 0.55rem; letter-spacing: 2px; padding: 5px 10px; cursor: pointer; transition: 0.3s; width: 100%;">ENABLE DEV MODE (PASS: 4231)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- TRANSITION SCREEN -->
+        <div id="chapter-warning" class="screen hidden" style="background: rgba(0,0,0,0.85); align-items: flex-end; padding-bottom: 20vh;">
+            <div style="text-align: center; animation: panelSlideUp 1s ease-out;">
+                <h1 id="warning-title" class="title-large" style="color: #fff; font-size: 3.5rem; margin-bottom: 0.5rem;">ACT I</h1>
+                <p id="warning-text" style="color: var(--gold); letter-spacing: 8px; font-family: var(--font-header); font-size: 1rem;">THE WORLD IS SHIFTING</p>
+            </div>
+        </div>
+
+        <!-- GAME INTERFACE -->
+        <div id="game-ui" class="hidden">
+            <!-- LEFT CONTEXT PANEL -->
+            <div id="context-panel" class="side-panel">
+                <div class="panel-section">
+                    <h4 class="section-title">SITUATION</h4>
+                    <p id="situation-summary" class="section-content">Antony is in Alexandria, drifting between his heart and his sword.</p>
+                </div>
+                
+                <div class="panel-section">
+                    <h4 class="section-title">OPINIONS</h4>
+                    <div class="opinion-item">
+                        <span class="character-name">CLEOPATRA</span>
+                        <p id="opinion-cleo" class="opinion-text">"He is mine… but I feel him slipping."</p>
+                    </div>
+                    <div class="opinion-item">
+                        <span class="character-name">CAESAR</span>
+                        <p id="opinion-caesar" class="opinion-text">"He abandons duty. This cannot continue."</p>
+                    </div>
+                    <div class="opinion-item">
+                        <span class="character-name">ENOBARBUS</span>
+                        <p id="opinion-enobarbus" class="opinion-text">"He stands between worlds."</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT INVENTORY PANEL -->
+            <div id="inventory-panel" class="side-panel">
+                <h4 class="section-title">INVENTORY</h4>
+                <div id="inventory-grid" class="inventory-grid">
+                    <!-- Icons injected here -->
+                </div>
+            </div>
+
+            <!-- TOP HUD (STATS) -->
+            <div id="top-hud">
+                <div id="scene-indicator">ALEXANDRIA</div>
+                
+                <div class="stats-grid">
+                    <div class="stat-item tooltip" data-tooltip="Love: Emotional connection with Cleopatra.">
+                        <span class="stat-label">CLEOPATRA BOND</span>
+                        <div class="stat-bar-bg">
+                            <div id="love-bar" class="stat-bar-fill bond-color" style="width: 50%;"></div>
+                        </div>
+                        <div id="love-feedback" class="stat-feedback"></div>
+                    </div>
+
+                    <div class="stat-item tooltip" data-tooltip="Duty: Loyalty to Rome and the Republic.">
+                        <span class="stat-label">ROMAN DUTY</span>
+                        <div class="stat-bar-bg">
+                            <div id="duty-bar" class="stat-bar-fill duty-color" style="width: 50%;"></div>
+                        </div>
+                        <div id="duty-feedback" class="stat-feedback"></div>
+                    </div>
+
+                    <div class="stat-item tooltip" data-tooltip="Mental State: Antony's psychological balance. Affects dialogue styles.">
+                        <span class="stat-label">MENTAL STATE</span>
+                        <div class="stat-bar-bg">
+                            <div id="stability-bar" class="stat-bar-fill mental-color" style="width: 50%;"></div>
+                        </div>
+                        <div id="stability-feedback" class="stat-feedback"></div>
+                    </div>
+                </div>
+
+                <button class="btn-nav" onclick="gameEngine.resetToStart()">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                </button>
+            </div>
+
+            <!-- CHARACTER STAGE -->
+            <div id="character-stage" class="stage-center">
+                <div id="portrait-container">
+                    <img id="character-sprite" src="" alt="">
+                </div>
+            </div>
+
+            <!-- INTERACTION LAYER -->
+            <div id="interaction-layer">
+                <div id="dialogue-panel" onclick="gameEngine.handleDialogueClick()">
+                    <div id="name-tag">ANTONY</div>
+                    <div id="dialogue-content">
+                        <p id="dialogue-text">Initializing...</p>
+                        <div class="click-hint">CONTINUE CHRONICLE...</div>
+                    </div>
+                </div>
+
+                <div id="choice-panel" class="hidden">
+                    <!-- Choices injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ENDINGS -->
+        <div id="game-over" class="screen hidden">
+            <div class="menu-panel">
+                <h1 class="title-large" style="color: #8b0000;">TRAGEDY</h1>
+                <p id="death-reason" style="margin-bottom: 2rem;">Your empire has fallen to ruin.</p>
+                <button class="btn-primary" onclick="gameEngine.resetToStart()">RETURN TO THE ASHES</button>
+            </div>
+        </div>
+
+        <div id="ending-screen" class="screen hidden">
+            <div class="menu-panel">
+                <h1 id="ending-title" class="title-large">THE END</h1>
+                <p id="ending-description" style="margin-bottom: 2rem;">The chronicle is complete.</p>
+                <button class="btn-primary" onclick="gameEngine.resetToStart()">RETURN TO MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+
+</html>
